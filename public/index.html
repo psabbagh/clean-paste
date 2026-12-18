@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Clean Paste – Remove hidden characters from text | Pierre Sabbagh
+    </title>
+    <meta
+      name="description"
+      content="See the invisible characters in your text and copy a clean version. Free, private, and processed on your device."
+    />
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="external" viewBox="0 0 24 24">
+        <path d="M6 18 18 6M6 6h12v12" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          stroke="none"
+          fill="currentColor"
+          d="M12 .8a11.4 11.4 0 0 0-3.6 22.23c.57.1.78-.24.78-.54v-2.12c-3.18.68-3.85-1.35-3.85-1.35-.52-1.31-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1 1.74 2.66 1.24 3.32.95.1-.74.4-1.24.72-1.52-2.53-.29-5.2-1.27-5.2-5.66 0-1.25.45-2.27 1.18-3.07-.12-.3-.51-1.45.11-3.03 0 0 .97-.31 3.14 1.17a11 11 0 0 1 5.72 0c2.18-1.48 3.14-1.17 3.14-1.17.63 1.58.24 2.73.12 3.03.73.8 1.18 1.82 1.18 3.07 0 4.4-2.68 5.37-5.23 5.66.41.35.77 1.05.77 2.12v3.12c0 .3.2.65.79.54A11.4 11.4 0 0 0 12 .8Z"
+        />
+      </symbol>
+      <symbol id="spark" viewBox="0 0 24 24">
+        <path
+          d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v5m-2.5-2.5h5M20 17v4m-2-2h4"
+        />
+      </symbol>
+      <symbol id="paste" viewBox="0 0 24 24">
+        <rect x="8" y="2" width="8" height="5" rx="2" />
+        <path
+          d="M8 4H6a2 2 0 0 0-2 2v14q0 2 2 2h12q2 0 2-2V6q0-2-2-2h-2M8 12h8m-8 4h5"
+        />
+      </symbol>
+      <symbol id="upload" viewBox="0 0 24 24">
+        <path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4" />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v13m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="3" />
+        <path d="M15 5q0-2-2-2H6Q3 3 3 6v7q0 2 2 2" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h16m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="3" />
+        <path d="M7 10V7a5 5 0 1 1 10 0v3m-5 5v2" />
+      </symbol>
+      <symbol id="chevron" viewBox="0 0 24 24">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m4 12 5 5L20 6" />
+      </symbol>
+    </svg>
+    <header>
+      <a class="author" href="https://pierresabbagh.com"
+        ><span class="monogram">PS</span>Pierre Sabbagh
+        <svg><use href="#external" /></svg
+      ></a>
+      <a href="https://github.com/psabbagh/clean-paste"
+        ><svg><use href="#github" /></svg>GitHub</a
+      >
+    </header>
+    <main>
+      <div class="intro">
+        <h1>
+          <img src="./mark.svg" alt="" width="82" height="72" />Clean Paste
+        </h1>
+        <p>Find and remove invisible characters without rewriting your text.</p>
+      </div>
+      <noscript>Turn on JavaScript to clean text in this browser.</noscript>
+      <div class="desk">
+        <section id="original" aria-label="Original text">
+          <div class="bar">
+            <h2>Original</h2>
+            <button id="sample" class="blue">
+              <svg><use href="#spark" /></svg>Try example
+            </button>
+            <button id="view" hidden class="blue">Show marks</button>
+          </div>
+          <div class="paper">
+            <textarea
+              id="input"
+              aria-label="Original text"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              placeholder="Paste or type your text here…"
+              dir="auto"
+            ></textarea>
+            <div
+              id="marked"
+              class="read"
+              dir="auto"
+              hidden
+              tabindex="0"
+              aria-label="Original with highlighted characters"
+            ></div>
+          </div>
+          <div class="tools">
+            <button id="pasteBtn" class="outlined">
+              <svg><use href="#paste" /></svg>Paste
+            </button>
+            <button id="clear" hidden>Clear</button>
+            <input id="file" type="file" accept=".txt,.md,.markdown" hidden />
+            <button id="import">
+              <svg><use href="#upload" /></svg>Import<span class="wide">
+                file</span
+              >
+            </button>
+            <span id="length" class="count">0 characters</span>
+          </div>
+        </section>
+        <div class="arrow" aria-hidden="true">
+          <svg><use href="#arrow" /></svg>
+        </div>
+        <section aria-label="Clean text" class="result">
+          <div class="bar">
+            <h2>Clean text</h2>
+            <span id="status" role="status"></span>
+          </div>
+          <div class="paper">
+            <div
+              class="read"
+              id="output"
+              tabindex="0"
+              dir="auto"
+              aria-label="Clean text"
+            ></div>
+            <p id="hint">Your clean copy will appear here.</p>
+          </div>
+          <div class="tools">
+            <span class="count" id="outlength">0 characters</span>
+            <button
+              id="save"
+              disabled
+              aria-label="Download clean text"
+              title="Download clean text"
+            >
+              <svg><use href="#download" /></svg>
+            </button>
+            <button class="primary" id="copyBtn" disabled>
+              <svg><use href="#copy" /></svg><span>Copy text</span>
+            </button>
+          </div>
+        </section>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <section id="report" hidden aria-label="Character breakdown">
+        <h2 id="summary"></h2>
+        <div id="rows"></div>
+        <p id="limit" hidden>
+          Only the first 400 marks are highlighted. The counts and clean copy
+          cover the whole text.
+        </p>
+      </section>
+      <div class="under">
+        <span
+          ><svg><use href="#lock" /></svg>Your text stays on this device.</span
+        >
+        <button id="settings" aria-controls="options" aria-expanded="false">
+          Cleanup settings<svg><use href="#chevron" /></svg>
+        </button>
+      </div>
+      <section id="options" aria-label="Cleanup settings" hidden>
+        <label
+          ><input type="checkbox" id="hidden" checked />Remove hidden
+          characters<small
+            >Zero-width spaces, soft hyphens, stray control characters and
+            hidden Unicode tags.</small
+          ></label
+        >
+        <label
+          ><input type="checkbox" id="spaces" checked />Use regular spaces<small
+            >Replace thin, nonbreaking and other unusual spaces. Keep tabs and
+            line breaks.</small
+          ></label
+        >
+        <label
+          ><input type="checkbox" id="format" />Strip language and emoji
+          formatting<small
+            >Review before copying. This can split emoji and change spelling or
+            reading order.</small
+          ></label
+        >
+      </section>
+      <details>
+        <summary>
+          Does this remove AI watermarks?<svg><use href="#chevron" /></svg>
+        </summary>
+        <p>
+          It removes hidden characters that can carry a watermark. Plenty of
+          ordinary text has them too. Finding one doesn’t tell you who wrote it.
+        </p>
+        <p>
+          Some watermarks use patterns in word choice. Clean Paste leaves your
+          words alone, so those patterns stay. It can’t predict what a detector
+          will say.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Which files can I use?<svg><use href="#chevron" /></svg>
+        </summary>
+        <p>
+          Drop a UTF-8 text or Markdown file (.txt, .md or .markdown) up to 1
+          MiB into the editor. You can also paste text from a document. Only the
+          plain text comes across.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <span>Made by <a href="https://pierresabbagh.com">Pierre Sabbagh</a></span
+      ><a href="./LICENSE.txt">License</a>
+    </footer>
+  </body>
+</html>
