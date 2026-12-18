@@ -6,7 +6,7 @@ I made this to see what comes along when I copy text from a chat, a web page or 
 
 Choose **Try example** to see four changes in one sentence. The blue labels show what changed. Amber labels show what stayed.
 
-![Clean Paste showing four hidden characters beside a clean copy of the same sentence](example.png)
+![Clean Paste showing four hidden characters beside a clean copy of the same sentence](public/example.png)
 
 ## What it does
 

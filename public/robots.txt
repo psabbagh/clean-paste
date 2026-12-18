@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://clean.pierresabbagh.com/sitemap.xml
