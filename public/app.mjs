@@ -157,21 +157,145 @@ el('copyBtn').onclick = async () => {
     message('Text selected. Use ⌘C, Ctrl+C or your device’s Copy command.')
   }
 }
-el('save').onclick = () => {
+
+function download(blob, name) {
   const a = document.createElement('a')
-  a.download = filename
-  a.href = URL.createObjectURL(
-    new Blob([el('output').textContent], { type: 'text/plain;charset=utf-8' }),
-  )
+  a.download = name
+  a.href = URL.createObjectURL(blob)
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
+el('save').onclick = () =>
+  download(
+    new Blob([el('output').textContent], { type: 'text/plain;charset=utf-8' }),
+    filename,
+  )
+
+const subtitle = document.querySelector('.intro p')
+const textSubtitle = subtitle.textContent
+function mode(files) {
+  subtitle.textContent = files
+    ? 'Clear metadata from photos, Word documents and PDFs in your browser.'
+    : textSubtitle
+  el('filePanel').hidden = !files
+  el('textPanel').hidden = files
+  el('textMode').setAttribute('aria-pressed', String(!files))
+  el('fileMode').setAttribute('aria-pressed', String(files))
+  message()
+}
+el('textMode').onclick = () => mode(false)
+el('fileMode').onclick = () => mode(true)
+
+let worker, timeout
+function stopWorker() {
+  worker?.terminate()
+  worker = null
+  clearTimeout(timeout)
+}
+function clearResult() {
+  stopWorker()
+  message()
+  el('fileResult').hidden = true
+  el('dropArea').hidden = false
+  el('downloadFile').hidden = true
+  el('downloadFile').onclick = null
+  for (const id of [
+    'fileStatus',
+    'fileKind',
+    'fileName',
+    'fileSize',
+    'removed',
+    'kept',
+  ])
+    el(id).replaceChildren()
+}
+el('resetFile').onclick = () => {
+  clearResult()
+  el('choose').focus()
+}
+function fileSize(bytes) {
+  return bytes < 1024
+    ? bytes + ' bytes'
+    : bytes < 1048576
+      ? (bytes / 1024).toFixed(1) + ' KiB'
+      : (bytes / 1048576).toFixed(1) + ' MiB'
+}
+function cleanFile(file, format, outputName) {
+  mode(true)
+  clearResult()
+  el('dropArea').hidden = true
+  el('fileResult').hidden = false
+  el('fileName').textContent = file.name
+  el('fileKind').textContent = format.toUpperCase()
+  el('fileSize').textContent = fileSize(file.size)
+  el('fileStatus').textContent = 'Checking metadata…'
+  if (!file.size || file.size > 20 * 1048576) {
+    el('fileStatus').textContent = 'Choose a nonempty file up to 20 MiB.'
+    return
+  }
+
+  function problem(text) {
+    stopWorker()
+    el('fileStatus').textContent = 'Couldn’t clean this file'
+    el('kept').textContent = text
+  }
+  try {
+    const job = new Worker('./file-worker.mjs', { type: 'module' })
+    worker = job
+    timeout = setTimeout(
+      () => problem('Processing took too long. Try a smaller file.'),
+      30000,
+    )
+    job.onerror = () => {
+      if (worker === job)
+        problem('Please reload the page and try again in a current browser.')
+    }
+    job.onmessage = ({ data: { error, blob, removed } }) => {
+      if (worker !== job) return
+      if (error) return problem(error)
+      stopWorker()
+      el('fileSize').textContent =
+        'Original ' + fileSize(file.size) + ' · Copy ' + fileSize(blob.size)
+      el('fileStatus').textContent = removed.length
+        ? 'Removed from your copy'
+        : 'No supported metadata found'
+      for (const label of removed) el('removed').append(node('li', label))
+      const kept =
+        format === 'docx'
+          ? 'Text, comments, tracked changes and embedded media stay in the file.'
+          : format === 'pdf'
+            ? 'Page content, annotations and attachments stay in the file.'
+            : 'Image pixels stay intact. Visible watermarks and marks embedded in pixels remain.'
+      el('kept').textContent = kept
+      const save = el('downloadFile')
+      save.hidden = false
+      save.querySelector('span').textContent = removed.length
+        ? 'Download clean copy'
+        : 'Download unchanged copy'
+      save.onclick = () => download(blob, outputName)
+    }
+    job.postMessage({ file, format })
+  } catch {
+    problem(
+      'This browser couldn’t start the file processor. Try an updated browser.',
+    )
+  }
+}
 async function load(files) {
   const when = ++revision
-  if (files.length !== 1) return message('Choose a single text file.')
+  if (!el('filePanel').hidden) clearResult()
+  if (files.length !== 1) return message('Choose one file at a time.')
   const file = files[0]
+  const outputName = file.name.replace(/(\.[^.]+)$/, '-clean$1')
+  const ext = file.name.split('.').pop().toLowerCase()
+  if (/\.(jpe?g|png|webp|docx|pdf)$/i.test(file.name))
+    return cleanFile(file, ext === 'jpg' ? 'jpeg' : ext, outputName)
   if (!/\.(txt|md|markdown)$/i.test(file.name))
-    return message('Choose a .txt, .md or .markdown file.')
+    return message(
+      ext === 'doc'
+        ? 'Save this Word document as .docx first.'
+        : 'Choose a JPG, PNG, WebP, DOCX, PDF, TXT or Markdown file.',
+    )
   if (!file.size || file.size > 1048576)
     return message('Choose a nonempty file up to 1 MiB.')
   try {
@@ -183,13 +307,17 @@ async function load(files) {
     if (text.includes('\0'))
       return message('This looks like a binary file. Choose UTF-8 plain text.')
     if (original && !confirm('Replace the current text with this file?')) return
-    setText(text, file.name.replace(/(\.[^.]+)$/, '-clean$1'))
+    mode(false)
+    setText(text, outputName)
   } catch {
     if (when === revision)
       message('Couldn’t read that file. Save it as UTF-8 text and try again.')
   }
 }
-el('import').onclick = () => el('file').click()
+el('import').onclick =
+  el('choose').onclick =
+  el('another').onclick =
+    () => el('file').click()
 el('file').onchange = (event) => {
   if (event.target.files.length) load(event.target.files)
   event.target.value = ''
@@ -197,13 +325,17 @@ el('file').onchange = (event) => {
 window.ondragover = (event) => {
   if (!event.dataTransfer.types.includes('Files')) return
   event.preventDefault()
-  el('original').classList.add('dragging')
+  const target = el('filePanel').hidden
+    ? el('original')
+    : document.querySelector('.file-card')
+  target.classList.add('dragging')
 }
 window.ondragleave = (event) => {
-  if (!event.relatedTarget) el('original').classList.remove('dragging')
+  if (!event.relatedTarget)
+    document.querySelector('.dragging')?.classList.remove('dragging')
 }
 window.ondrop = (event) => {
-  el('original').classList.remove('dragging')
+  document.querySelector('.dragging')?.classList.remove('dragging')
   if (!event.dataTransfer.types.includes('Files')) return
   event.preventDefault()
   load(event.dataTransfer.files)

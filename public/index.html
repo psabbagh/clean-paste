@@ -6,7 +6,7 @@
     <title>Free AI Text Watermark Remover – Clean Paste</title>
     <meta
       name="description"
-      content="Remove invisible Unicode characters, zero-width spaces and hidden AI text watermarks for free. No signup, no uploads. Clean your text instantly in your browser."
+      content="Remove invisible Unicode characters, zero-width spaces and hidden AI text watermarks for free. Clear metadata from photos, Word files and PDFs in your browser."
     />
     <meta name="author" content="Pierre Sabbagh" />
     <link rel="canonical" href="https://clean.pierresabbagh.com/" />
@@ -14,7 +14,7 @@
     <meta property="og:site_name" content="Clean Paste" />
     <meta property="og:title" content="Free AI Text Watermark Remover – Clean Paste" />
     <meta property="og:url" content="https://clean.pierresabbagh.com/" />
-    <meta property="og:description" content="Find invisible characters, see each change and copy clean text without uploading it." />
+    <meta property="og:description" content="Remove invisible text characters or clear metadata from photos, Word documents and PDFs. Everything stays in your browser." />
     <meta property="og:image" content="https://clean.pierresabbagh.com/example.png" />
     <meta property="og:image:alt" content="Clean Paste highlights four hidden characters beside the cleaned sentence." />
     <meta name="twitter:card" content="summary_large_image" />
@@ -99,7 +99,17 @@
         </h1>
         <p>Remove hidden AI watermark characters from your text. Free, private, and instant.</p>
       </div>
-      <noscript>Turn on JavaScript to clean text in this browser.</noscript>
+      <noscript>Turn on JavaScript to clean text and files in this browser.</noscript>
+      <div class="modes" role="group" aria-label="Choose what to clean">
+        <button id="textMode" aria-pressed="true" aria-controls="textPanel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></svg>Text
+        </button>
+        <button id="fileMode" aria-pressed="false" aria-controls="filePanel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 13h8m-8 4h5"/></svg>Images &amp; documents
+        </button>
+      </div>
+      <input id="file" type="file" accept=".txt,.md,.markdown,.jpg,.jpeg,.png,.webp,.docx,.pdf" hidden />
+      <div id="textPanel">
       <div class="desk">
         <section id="original" aria-label="Original text">
           <div class="bar">
@@ -134,7 +144,6 @@
               <svg><use href="#paste" /></svg>Paste
             </button>
             <button id="clear" hidden>Clear</button>
-            <input id="file" type="file" accept=".txt,.md,.markdown" hidden />
             <button id="import">
               <svg><use href="#upload" /></svg>Import<span class="wide">
                 file</span
@@ -177,7 +186,6 @@
           </div>
         </section>
       </div>
-      <p role="alert" id="error" hidden></p>
       <section id="report" hidden aria-label="Character breakdown">
         <h2 id="summary"></h2>
         <div id="rows"></div>
@@ -216,6 +224,40 @@
           ></label
         >
       </section>
+      </div>
+      <section id="filePanel" aria-label="File metadata" hidden>
+        <div class="file-card">
+          <div id="dropArea">
+            <svg class="dropIcon" aria-hidden="true"><use href="#upload"/></svg>
+            <h2>Remove file metadata</h2>
+            <p>Drop one photo, Word document or PDF here.</p>
+            <button class="primary" id="choose">Choose a file</button>
+            <p class="formats">JPG, PNG, WebP, DOCX or PDF · Up to 20 MiB</p>
+          </div>
+          <div id="fileResult" hidden>
+            <div class="fileInfo">
+              <span id="fileKind"></span>
+              <div><h2 id="fileName" dir="auto"></h2><p id="fileSize"></p></div>
+              <button id="resetFile">Clear</button>
+            </div>
+            <h3 id="fileStatus" role="status"></h3>
+            <ul id="removed"></ul>
+            <p id="kept"></p>
+            <div class="fileActions">
+              <button class="primary" id="downloadFile" hidden><svg aria-hidden="true"><use href="#download"/></svg><span>Download clean copy</span></button>
+              <button id="another">Choose another file</button>
+            </div>
+          </div>
+        </div>
+        <div class="under"><span><svg aria-hidden="true"><use href="#lock"/></svg>Files stay on this device. Your original stays intact.</span></div>
+      </section>
+      <p role="alert" id="error" hidden></p>
+      <aside class="skill">
+        <div><h2>Want to automate cleanup?</h2>
+          <p>Guillaume Meyer’s open-source skill can also rewrite prose. It runs separately and needs setup.</p>
+        </div>
+        <a href="https://github.com/guillaumemeyer/watermarks-remover/tree/main/skills/remove-ai-marks" target="_blank" rel="noopener noreferrer">Get the free skill <svg aria-hidden="true"><use href="#external"/></svg></a>
+      </aside>
       <details>
         <summary>
           Does this remove AI watermarks?<svg><use href="#chevron" /></svg>
@@ -268,12 +310,24 @@
       </details>
       <details>
         <summary>
-          Which files can I use?<svg><use href="#chevron" /></svg>
+          What does file cleanup remove?<svg><use href="#chevron" /></svg>
         </summary>
         <p>
-          Drop a UTF-8 text or Markdown file (.txt, .md or .markdown) up to 1
-          MiB into the editor. You can also paste text from a document. Only the
-          plain text comes across.
+          <strong>JPG, PNG and WebP.</strong> Strip common metadata such as EXIF
+          camera and GPS details, XMP, JPEG comments and PNG text entries.
+          The copy also removes supported embedded Content Credentials (C2PA).
+          The original image data stays intact, including any marks in the pixels.
+        </p>
+        <p>
+          <strong>Word (.docx) and PDF.</strong> Clear standard document properties
+          such as author and title. PDFs also lose XMP metadata. Comments, tracked
+          changes, attachments and embedded images may still identify you. Use
+          unsigned, unlocked files up to 20 MiB. Save older .doc files as .docx first.
+        </p>
+        <p>
+          <strong>Text and Markdown.</strong> Import a UTF-8 .txt, .md or .markdown
+          file up to 1 MiB to clean the text itself. To clean text from a PDF or
+          Word document, copy it into the text editor.
         </p>
       </details>
     </main>
