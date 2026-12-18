@@ -297,7 +297,7 @@ textarea::placeholder,
   margin-right: 7px;
 }
 .wide {
-  white-space: pre;
+  margin-left: 0.25em;
 }
 .primary {
   color: #fff;
