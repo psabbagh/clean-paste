@@ -26,3 +26,10 @@ test('the sitemap, crawler rules, share image and canonical URL agree', () => {
   assert.doesNotMatch(html + read('_headers'), /noindex/i)
   assert.ok(readFileSync(new URL('../public/example.png', import.meta.url)).length > 0)
 })
+
+test('the hosting layer cannot add an analytics script or send draft content', () => {
+  const headers = read('_headers')
+  assert.match(headers, /Cache-Control: public, no-transform/)
+  assert.match(headers, /script-src 'self'/)
+  assert.match(headers, /connect-src 'none'/)
+})
